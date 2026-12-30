@@ -1,0 +1,26 @@
+{
+  "name": "premier-pas",
+  "private": true,
+  "description": "Premiers Pas — accompagnement des nouveaux arrivants de l'AMSP (MVP)",
+  "type": "module",
+  "workspaces": [
+    "api"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:verifier": "prettier --check .",
+    "test": "npm run test -w api",
+    "audit": "npm audit --audit-level=high"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "eslint-plugin-security": "^3.0.1",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2"
+  }
+}

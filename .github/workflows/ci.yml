@@ -1,0 +1,44 @@
+name: Intégration continue
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  qualite-et-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: premierpas
+          POSTGRES_USER: premierpas_admin
+          POSTGRES_PASSWORD: adminCi2027
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U premierpas_admin -d premierpas"
+          --health-interval 5s --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://premierpas_app:applicationCi2027@localhost:5432/premierpas
+      DATABASE_URL_ADMIN: postgres://premierpas_admin:adminCi2027@localhost:5432/premierpas
+      APP_DB_PASSWORD: applicationCi2027
+      SECRET_CODES: secret-de-test-pour-l-integration-continue-uniquement
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installation des dépendances
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Lint (ESLint)
+        run: npm run lint
+      - name: Formatage (Prettier)
+        run: npm run format:verifier
+      - name: Tests (Vitest et Supertest, dont le cloisonnement)
+        run: npm test
+      - name: Audit des dépendances
+        run: npm run audit

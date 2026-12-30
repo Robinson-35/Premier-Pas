@@ -1,0 +1,27 @@
+{
+  "name": "@premier-pas/api",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --env-file=../.env --watch src/server.js",
+    "start": "node src/server.js",
+    "base:charger": "node --env-file-if-exists=../.env scripts/charger.js",
+    "test": "vitest run",
+    "test:surveiller": "vitest"
+  },
+  "dependencies": {
+    "argon2": "^0.41.1",
+    "cookie-parser": "^1.4.7",
+    "drizzle-orm": "^0.44.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "pg": "^8.16.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.1",
+    "vitest": "^3.2.0"
+  }
+}

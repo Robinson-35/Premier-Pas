@@ -1,0 +1,45 @@
+# Démarre l'ensemble : docker compose up --build
+# Puis, une seule fois, charger le jeu de données : docker compose run --rm api npm run base:charger
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: premierpas
+      POSTGRES_USER: premierpas_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - '5432:5432'
+    volumes:
+      - donnees:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U premierpas_admin -d premierpas']
+      interval: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      COOKIE_SECURE: 'true'
+      DATABASE_URL: postgres://premierpas_app:${APP_DB_PASSWORD}@postgres:5432/premierpas
+      DATABASE_URL_ADMIN: postgres://premierpas_admin:${POSTGRES_PASSWORD}@postgres:5432/premierpas
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2
+    ports:
+      - '8443:8443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      - api
+
+volumes:
+  donnees:
+  caddy:

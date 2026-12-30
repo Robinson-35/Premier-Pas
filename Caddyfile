@@ -1,0 +1,26 @@
+{
+	# Certificat local généré par Caddy : HTTPS même sur le poste du développeur.
+	local_certs
+}
+
+https://localhost:8443 {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "geolocation=(), camera=(), microphone=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	# L'interface React sera servie ici à l'étape suivante.
+	handle {
+		respond "Premiers Pas : l'API est disponible sous /api." 200
+	}
+}

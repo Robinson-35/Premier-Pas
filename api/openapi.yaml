@@ -1,0 +1,349 @@
+openapi: 3.1.0
+info:
+  title: API Premiers Pas
+  version: 0.1.0
+  description: |
+    API du MVP Premiers Pas (accueil des nouveaux arrivants de l'AMSP).
+    Authentification par cookie de session httpOnly. Toute requête qui modifie des données
+    (POST, PUT, PATCH, DELETE) doit porter l'en-tête X-CSRF-Token, obtenu à la connexion
+    ou sur GET /csrf. Les erreurs ont toujours la forme { erreur: { code, message } }.
+servers:
+  - url: /api
+tags:
+  - name: Authentification
+  - name: Documents
+  - name: Assistant
+  - name: Orientation
+  - name: Accès et équipements
+  - name: Administration RH
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: pp_session
+    csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  schemas:
+    Erreur:
+      type: object
+      properties:
+        erreur:
+          type: object
+          properties:
+            code: { type: string, examples: [interdit] }
+            message: { type: string }
+            champs:
+              type: array
+              items: { type: object, properties: { champ: { type: string }, message: { type: string } } }
+    Connexion:
+      type: object
+      properties:
+        connecte: { type: boolean }
+        jetonCsrf: { type: string }
+    ResumeDocument:
+      type: object
+      properties:
+        id: { type: integer }
+        numero: { type: string, examples: [D06] }
+        titre: { type: string }
+        groupe: { type: string, examples: [Tous les agents] }
+        obsolete: { type: boolean }
+        misAJourLe: { type: string, format: date }
+    Element:
+      type: object
+      properties:
+        id: { type: integer }
+        element: { type: string, examples: [Chaussures de sécurité] }
+        serviceResponsable: { type: string }
+        statut: { type: string, enum: [a_demander, demande, pret, remis] }
+        enRetard: { type: boolean }
+    Interlocuteur:
+      type: object
+      properties:
+        sujet: { type: string }
+        roleInterlocuteur: { type: string }
+        contact: { type: string }
+        telephone: { type: [string, 'null'] }
+    Document:
+      type: object
+      required: [numero, titre, contenu, niveau]
+      properties:
+        numero: { type: string, pattern: '^D\d{2}$' }
+        titre: { type: string }
+        contenu: { type: string }
+        niveau:
+          type: string
+          enum: [tous, direction, service, managers, managers_rh, managers_direction_rh, rh, agent]
+        cibleDirectionId: { type: [integer, 'null'], description: Obligatoire pour direction et managers_direction_rh }
+        cibleServiceId: { type: [integer, 'null'], description: Obligatoire pour service }
+        cibleUtilisateurId: { type: [integer, 'null'], description: Obligatoire pour agent }
+        obsolete: { type: boolean }
+  responses:
+    NonAuthentifie:
+      description: Session absente ou expirée
+      content: { application/json: { schema: { $ref: '#/components/schemas/Erreur' } } }
+    Interdit:
+      description: Rôle non autorisé ou jeton anti-CSRF invalide
+      content: { application/json: { schema: { $ref: '#/components/schemas/Erreur' } } }
+    Introuvable:
+      description: Ressource inexistante ou non autorisée (son existence n'est pas révélée)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Erreur' } } }
+    Invalide:
+      description: Données invalides
+      content: { application/json: { schema: { $ref: '#/components/schemas/Erreur' } } }
+
+security:
+  - session: []
+
+paths:
+  /sante:
+    get:
+      summary: État de l'API et de la base
+      security: []
+      responses: { '200': { description: OK } }
+
+  /auth/code/demande:
+    post:
+      tags: [Authentification]
+      summary: Demander un code à usage unique par SMS (US-01)
+      description: Même réponse que le numéro soit connu ou non.
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [telephone], properties: { telephone: { type: string, examples: ['06 39 98 00 01'] } } }
+      responses:
+        '202': { description: Demande prise en compte }
+        '400': { $ref: '#/components/responses/Invalide' }
+  /auth/code/verification:
+    post:
+      tags: [Authentification]
+      summary: Vérifier le code et ouvrir une session (US-01)
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [telephone, code]
+              properties: { telephone: { type: string }, code: { type: string, pattern: '^\d{6}$' } }
+      responses:
+        '200': { description: Session ouverte, content: { application/json: { schema: { $ref: '#/components/schemas/Connexion' } } } }
+        '400': { description: Code incorrect, expiré ou invalidé après 5 essais }
+  /auth/connexion:
+    post:
+      tags: [Authentification]
+      summary: Connexion du manager ou de l'administratrice RH (US-02)
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifiant, motDePasse]
+              properties: { identifiant: { type: string }, motDePasse: { type: string, format: password } }
+      responses:
+        '200': { description: Session ouverte, content: { application/json: { schema: { $ref: '#/components/schemas/Connexion' } } } }
+        '401': { description: Identifiant ou mot de passe incorrect }
+        '429': { description: Compte bloqué 15 minutes après 5 échecs }
+  /auth/deconnexion:
+    post:
+      tags: [Authentification]
+      summary: Fermer la session (US-03)
+      security: [{ session: [], csrf: [] }]
+      responses: { '204': { description: Session fermée } }
+  /moi:
+    get:
+      tags: [Authentification]
+      summary: Utilisateur connecté
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/NonAuthentifie' }
+  /csrf:
+    get:
+      tags: [Authentification]
+      summary: Jeton anti-CSRF de la session
+      responses: { '200': { description: OK } }
+
+  /documents:
+    get:
+      tags: [Documents]
+      summary: Documents autorisés pour l'utilisateur (US-05)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { documents: { type: array, items: { $ref: '#/components/schemas/ResumeDocument' } } } }
+  /documents/{id}:
+    get:
+      tags: [Documents]
+      summary: Lire un document autorisé (US-05)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/Introuvable' }
+
+  /assistant/questions:
+    post:
+      tags: [Assistant]
+      summary: Poser une question à l'assistant (US-04, US-06, US-07)
+      description: Nouvel arrivant et manager. La question n'est jamais enregistrée.
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [question], properties: { question: { type: string, maxLength: 1000 } } }
+      responses:
+        '200':
+          description: Réponse sourcée, ou orientation vers un interlocuteur
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    properties:
+                      trouve: { const: true }
+                      reponse: { type: string }
+                      sources: { type: array, items: { type: object, properties: { id: { type: integer }, numero: { type: string }, titre: { type: string } } } }
+                      genereeParIA: { const: true }
+                      mention: { type: string }
+                  - type: object
+                    properties:
+                      trouve: { const: false }
+                      message: { type: string }
+                      interlocuteur: { $ref: '#/components/schemas/Interlocuteur' }
+        '400': { $ref: '#/components/responses/Invalide' }
+        '403': { $ref: '#/components/responses/Interdit' }
+
+  /interlocuteurs:
+    get:
+      tags: [Orientation]
+      summary: Interlocuteurs par sujet, manager et accueil RH en tête (US-07)
+      responses: { '200': { description: OK } }
+
+  /acces/moi:
+    get:
+      tags: [Accès et équipements]
+      summary: Mes accès et équipements (US-08, nouvel arrivant)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { elements: { type: array, items: { $ref: '#/components/schemas/Element' } } } }
+        '403': { $ref: '#/components/responses/Interdit' }
+  /equipe/arrivants:
+    get:
+      tags: [Accès et équipements]
+      summary: Arrivants du service du manager (US-09)
+      responses: { '200': { description: OK }, '403': { $ref: '#/components/responses/Interdit' } }
+  /equipe/arrivants/{id}:
+    get:
+      tags: [Accès et équipements]
+      summary: Suivi d'un arrivant du service, en lecture seule (US-09)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/Introuvable' } }
+
+  /admin/arrivees:
+    get:
+      tags: [Administration RH]
+      summary: Liste des arrivées (US-10)
+      parameters: [{ name: service, in: query, schema: { type: string, examples: [PROP] } }]
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Administration RH]
+      summary: Enregistrer une arrivée (US-10)
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [prenom, nom, poste, serviceCode, typePoste, dateArrivee, telephone]
+              properties:
+                prenom: { type: string }
+                nom: { type: string }
+                poste: { type: string }
+                serviceCode: { type: string, examples: [PROP] }
+                typePoste: { type: string, enum: [terrain, administratif] }
+                dateArrivee: { type: string, format: date }
+                telephone: { type: string }
+      responses:
+        '201': { description: Arrivée créée, accès pré-remplis }
+        '400': { $ref: '#/components/responses/Invalide' }
+        '409': { description: Numéro déjà utilisé }
+  /admin/arrivees/{id}:
+    get:
+      tags: [Administration RH]
+      summary: Fiche d'une arrivée et ses accès
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/Introuvable' } }
+  /admin/arrivees/{id}/lien:
+    post:
+      tags: [Administration RH]
+      summary: Envoyer le lien d'accès par SMS simulé (US-10)
+      security: [{ session: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: Envoyé ; le code n'est jamais renvoyé } }
+  /admin/arrivees/{id}/acces:
+    post:
+      tags: [Administration RH]
+      summary: Ajouter un élément propre à un arrivant (US-12)
+      security: [{ session: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [element, serviceResponsable], properties: { element: { type: string }, serviceResponsable: { type: string } } }
+      responses: { '201': { description: Élément ajouté } }
+  /admin/acces/{id}:
+    patch:
+      tags: [Administration RH]
+      summary: Changer le statut d'un accès ou d'un équipement (US-12)
+      security: [{ session: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [statut], properties: { statut: { type: string, enum: [a_demander, demande, pret, remis] } } }
+      responses: { '200': { description: Statut mis à jour et journalisé } }
+  /admin/documents:
+    get:
+      tags: [Administration RH]
+      summary: Tous les documents et leur diffusion (US-11)
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Administration RH]
+      summary: Publier un document et l'indexer (US-11)
+      security: [{ session: [], csrf: [] }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Document' } } } }
+      responses: { '201': { description: Créé et indexé }, '400': { $ref: '#/components/responses/Invalide' } }
+  /admin/documents/referentiels:
+    get:
+      tags: [Administration RH]
+      summary: Niveaux, directions, services et agents pour choisir la cible
+      responses: { '200': { description: OK } }
+  /admin/documents/{id}:
+    get:
+      tags: [Administration RH]
+      summary: Lire un document pour l'éditer
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: OK } }
+    put:
+      tags: [Administration RH]
+      summary: Modifier un document ou sa diffusion ; effet immédiat (US-11)
+      security: [{ session: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Document' } } } }
+      responses: { '200': { description: Modifié et réindexé } }

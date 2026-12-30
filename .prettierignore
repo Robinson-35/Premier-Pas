@@ -1,0 +1,5 @@
+node_modules
+dist
+coverage
+api/src/db/migrations
+api/seed/documents
