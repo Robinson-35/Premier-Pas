@@ -3,8 +3,9 @@ import { ErreurHttp } from '../commun/erreurs.js';
 import { logger } from '../commun/journal.js';
 
 /**
- * Fournisseur compatible avec l'API OpenAI (Mistral, Scaleway, etc.).
- * Changer de fournisseur ne demande que de changer IA_URL, IA_CLE et les noms de modèles.
+ * Fournisseur Mistral (entreprise française), appelé par son API /v1/chat/completions et /v1/embeddings.
+ * Ce format d'API est standard : un autre hébergeur français (Scaleway…) se branche en changeant
+ * seulement IA_URL, IA_CLE et les noms de modèles, sans toucher au code.
  */
 export const CONSIGNES = [
   "Tu es l'assistant d'accueil des nouveaux arrivants de l'AMSP, un établissement public.",
@@ -78,7 +79,7 @@ const verifier = (vecteur) => {
   return vecteur;
 };
 
-export const fournisseurOpenAI = {
+export const fournisseurMistral = {
   async vecteurs(textes) {
     const corps = { model: config.IA_MODELE_VECTEURS, input: textes };
     if (config.IA_ENVOYER_DIMENSIONS) corps.dimensions = DIMENSIONS_VECTEUR;

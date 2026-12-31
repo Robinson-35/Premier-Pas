@@ -14,7 +14,7 @@ const schema = z.object({
     .default('true')
     .transform((v) => v === 'true'),
   SESSION_HEURES_INACTIVITE: z.coerce.number().positive().default(12),
-  IA_FOURNISSEUR: z.enum(['local', 'openai']).default('local'),
+  IA_FOURNISSEUR: z.enum(['local', 'mistral']).default('local'),
   IA_URL: z.url().default('https://api.mistral.ai/v1'),
   IA_CLE: z.string().default(''),
   IA_MODELE: z.string().default('mistral-small-latest'),
@@ -34,8 +34,8 @@ function lireConfig(env = process.env) {
     throw new Error(`Configuration invalide : ${champs}. Voir le fichier .env.example.`);
   }
   const config = resultat.data;
-  if (config.IA_FOURNISSEUR === 'openai' && !config.IA_CLE) {
-    throw new Error('IA_CLE est obligatoire quand IA_FOURNISSEUR=openai.');
+  if (config.IA_FOURNISSEUR === 'mistral' && !config.IA_CLE) {
+    throw new Error('IA_CLE est obligatoire quand IA_FOURNISSEUR=mistral.');
   }
   // Seuil de pertinence : au-delà de cette distance cosinus, un extrait est jugé hors sujet.
   // Avec un vrai modèle, le seuil reste large : c'est le modèle qui écarte les extraits sans rapport.

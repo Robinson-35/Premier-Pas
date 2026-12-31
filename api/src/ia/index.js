@@ -1,10 +1,10 @@
 import { config } from '../config.js';
 import { fournisseurLocal } from './local.js';
-import { fournisseurOpenAI } from './openai.js';
+import { fournisseurMistral } from './mistral.js';
 
 /** Fournisseur choisi par IA_FOURNISSEUR. Les tests peuvent remplacer `ia.fournisseur`. */
 export const ia = {
-  fournisseur: config.IA_FOURNISSEUR === 'openai' ? fournisseurOpenAI : fournisseurLocal,
+  fournisseur: config.IA_FOURNISSEUR === 'mistral' ? fournisseurMistral : fournisseurLocal,
   vecteur(texte) {
     return this.fournisseur.vecteur(texte);
   },

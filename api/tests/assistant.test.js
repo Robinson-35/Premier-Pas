@@ -3,7 +3,7 @@ import pg from 'pg';
 import { connecter, rechargerBase } from './outils.js';
 import { ia } from '../src/ia/index.js';
 import { fournisseurLocal } from '../src/ia/local.js';
-import { construireMessages } from '../src/ia/openai.js';
+import { construireMessages } from '../src/ia/mistral.js';
 
 const sessions = {};
 const poser = (compte, question) =>

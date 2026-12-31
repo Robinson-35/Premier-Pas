@@ -1,21 +1,21 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { fournisseurOpenAI } from '../src/ia/openai.js';
+import { fournisseurMistral } from '../src/ia/mistral.js';
 
-// Fournisseur compatible OpenAI (Mistral…), testé avec un faux service : aucun appel réseau.
+// Fournisseur Mistral, testé avec un faux service : aucun appel réseau.
 const vecteur = () => new Array(1024).fill(0.01);
 const reponseJson = (corps, status = 200) =>
   new Response(JSON.stringify(corps), { status, headers: { 'Content-Type': 'application/json' } });
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('Fournisseur d’IA compatible OpenAI', () => {
+describe('Fournisseur d’IA Mistral', () => {
   it('calcule les vecteurs de plusieurs extraits en un seul appel', async () => {
     const appels = [];
     vi.stubGlobal('fetch', async (url, options) => {
       appels.push({ url, corps: JSON.parse(options.body) });
       return reponseJson({ data: [{ embedding: vecteur() }, { embedding: vecteur() }] });
     });
-    const resultat = await fournisseurOpenAI.vecteurs(['premier extrait', 'second extrait']);
+    const resultat = await fournisseurMistral.vecteurs(['premier extrait', 'second extrait']);
     expect(resultat).toHaveLength(2);
     expect(appels).toHaveLength(1);
     expect(appels[0].url).toMatch(/\/embeddings$/);
@@ -28,13 +28,13 @@ describe('Fournisseur d’IA compatible OpenAI', () => {
       n += 1;
       return n === 1 ? reponseJson({}, 429) : reponseJson({ data: [{ embedding: vecteur() }] });
     });
-    expect(await fournisseurOpenAI.vecteur('question')).toHaveLength(1024);
+    expect(await fournisseurMistral.vecteur('question')).toHaveLength(1024);
     expect(n).toBe(2);
   });
 
   it('refuse un modèle de vecteurs qui ne produit pas 1 024 dimensions', async () => {
     vi.stubGlobal('fetch', async () => reponseJson({ data: [{ embedding: [0.1, 0.2] }] }));
-    await expect(fournisseurOpenAI.vecteur('question')).rejects.toThrow(/1024 dimensions/);
+    await expect(fournisseurMistral.vecteur('question')).rejects.toThrow(/1024 dimensions/);
   });
 
   it('transmet les consignes puis les extraits et la question au modèle', async () => {
@@ -43,7 +43,7 @@ describe('Fournisseur d’IA compatible OpenAI', () => {
       corps = JSON.parse(options.body);
       return reponseJson({ choices: [{ message: { content: 'Le service sûreté. [D06]' } }] });
     });
-    const reponse = await fournisseurOpenAI.repondre({
+    const reponse = await fournisseurMistral.repondre({
       question: 'Mon badge ne marche pas',
       extraits: [{ numero: 'D06', titre: 'Contacts utiles', texte: 'Badge : service sûreté.' }],
     });
@@ -54,7 +54,7 @@ describe('Fournisseur d’IA compatible OpenAI', () => {
 
   it('signale une indisponibilité sans détail technique', async () => {
     vi.stubGlobal('fetch', async () => reponseJson({ error: 'clé invalide' }, 401));
-    await expect(fournisseurOpenAI.repondre({ question: 'q', extraits: [] })).rejects.toMatchObject({
+    await expect(fournisseurMistral.repondre({ question: 'q', extraits: [] })).rejects.toMatchObject({
       statut: 502,
       code: 'ia_indisponible',
     });

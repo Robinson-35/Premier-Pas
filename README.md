@@ -81,7 +81,7 @@ L'envoi des SMS est simulé : en développement, le code apparaît dans le termi
 ## L'assistant et l'IA
 
 - `IA_FOURNISSEUR=local` (par défaut) : aucun réseau, aucune clé. Les vecteurs sont calculés localement et la réponse reprend les phrases des documents les plus pertinentes. C'est le mode des tests automatiques.
-- `IA_FOURNISSEUR=openai` : toute API compatible OpenAI. Exemple avec Mistral, hébergé en France : `IA_URL=https://api.mistral.ai/v1`, `IA_MODELE=mistral-small-latest`, `IA_MODELE_VECTEURS=mistral-embed`, et la clé dans `IA_CLE`. Le modèle de vecteurs doit produire 1 024 dimensions. Après un changement de fournisseur, relancer `npm run base:charger -w api` pour réindexer.
+- `IA_FOURNISSEUR=mistral` : les modèles de Mistral AI, entreprise française (`mistral-small-latest` pour les réponses, `mistral-embed` pour les vecteurs, 1 024 dimensions). La clé, créée sur console.mistral.ai, va dans `IA_CLE`. Le format d'API utilisé est standard : un autre hébergeur français se branche en changeant seulement `IA_URL` et les noms de modèles. Après un changement de fournisseur, relancer `npm run base:charger -w api` pour réindexer.
 
 ## Tests
 
@@ -120,7 +120,7 @@ api/
 │   ├── config.js           Configuration validée au démarrage
 │   ├── db/                 Schéma Drizzle, migrations SQL, Row-Level Security
 │   ├── middlewares/        Session, rôles, anti-CSRF, validation, erreurs, limitation
-│   ├── ia/                 Fournisseurs d'IA (local et compatible OpenAI)
+│   ├── ia/                 Fournisseurs d'IA (local pour les tests, Mistral)
 │   ├── commun/             Erreurs, journal, SMS simulé, téléphone
 │   └── modules/
 │       ├── auth/           US-01 à US-03
@@ -140,7 +140,7 @@ api/
 | US-01 à US-03 Authentification et rôles | `modules/auth`, `middlewares`                                        | `auth.test.js`                               |
 | US-04 Réponse sourcée                   | `modules/assistant`                                                  | `assistant.test.js`                          |
 | US-05 Documents autorisés               | `modules/documents`, `modules/acces`, migration `0001_cloisonnement` | `cloisonnement.test.js`, `regles.test.js`    |
-| US-06 Résistance au détournement        | `modules/assistant`, `ia/openai.js`                                  | `assistant.test.js`, `cloisonnement.test.js` |
+| US-06 Résistance au détournement        | `modules/assistant`, `ia/mistral.js`                                 | `assistant.test.js`, `cloisonnement.test.js` |
 | US-07 Orientation                       | `modules/orientation`                                                | `assistant.test.js`                          |
 | US-08, US-09 Accès et équipements       | `modules/equipements`                                                | `equipements.test.js`                        |
 | US-10 à US-12 Administration RH         | `modules/admin`                                                      | `admin.test.js`                              |
