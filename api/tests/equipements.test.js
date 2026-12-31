@@ -21,7 +21,9 @@ describe('US-08 Mes accès et équipements', () => {
 
   it('ne permet pas à l’arrivant de modifier un statut', async () => {
     const { body } = await sessions.karim.get('/api/acces/moi');
-    const res = await sessions.karim.patch(`/api/admin/acces/${body.elements[0].id}`).send({ statut: 'remis' });
+    const res = await sessions.karim
+      .patch(`/api/admin/acces/${body.elements[0].id}`)
+      .send({ statut: 'remis' });
     expect(res.status).toBe(403);
   });
 });
@@ -41,7 +43,9 @@ describe('US-09 Suivi des arrivants par le manager', () => {
   it('ne montre aucune donnée d’usage de l’application', async () => {
     const liste = await sessions.mehdi.get('/api/equipe/arrivants');
     const detail = await sessions.mehdi.get(`/api/equipe/arrivants/${liste.body.arrivants[0].id}`);
-    expect(JSON.stringify([liste.body, detail.body])).not.toMatch(/question|connexion|session|telephone/i);
+    expect(JSON.stringify([liste.body, detail.body])).not.toMatch(
+      /question|connexion|session|telephone/i,
+    );
   });
 
   it('refuse le suivi d’un arrivant d’un autre service', async () => {

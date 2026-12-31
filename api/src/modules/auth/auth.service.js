@@ -52,8 +52,7 @@ const codeColonnes = {
   essais: codesConnexion.essais,
 };
 
-const codeRefuse = () =>
-  new ErreurHttp(400, 'code_invalide', 'Code incorrect ou expiré.');
+const codeRefuse = () => new ErreurHttp(400, 'code_invalide', 'Code incorrect ou expiré.');
 
 /** Vérifie le code ; renvoie l'identifiant de l'arrivant si le code est bon. */
 export async function verifierCode(telephone, code) {
@@ -107,7 +106,10 @@ export async function connecterAvecMotDePasse(identifiant, motDePasse) {
   if (estBloque(identifiant, maintenant)) {
     throw new ErreurHttp(429, 'compte_bloque', 'Trop d’échecs. Réessayez dans 15 minutes.');
   }
-  const [agent] = await db.select().from(utilisateurs).where(eq(utilisateurs.identifiant, identifiant));
+  const [agent] = await db
+    .select()
+    .from(utilisateurs)
+    .where(eq(utilisateurs.identifiant, identifiant));
   const empreinte = agent?.motDePasseHache ?? (await empreinteFactice);
   const valide = (await argon2.verify(empreinte, motDePasse)) && agent?.role !== 'arrivant';
   if (!agent || !valide) {

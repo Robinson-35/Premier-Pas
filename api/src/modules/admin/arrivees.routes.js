@@ -9,7 +9,11 @@ import { schemaTelephone } from '../../commun/telephone.js';
 import { ErreurHttp, introuvable } from '../../commun/erreurs.js';
 import { journaliser } from '../../commun/journal.js';
 import { envoyerCode } from '../auth/auth.service.js';
-import { arrivantsDuService, avecRetards, listerElements } from '../equipements/equipements.service.js';
+import {
+  arrivantsDuService,
+  avecRetards,
+  listerElements,
+} from '../equipements/equipements.service.js';
 import { equipementsParType } from './modeles.js';
 
 export const routesArrivees = Router();
@@ -55,7 +59,11 @@ routesArrivees.get('/', validerRequete(schemaFiltre), async (req, res) => {
   const retenus = req.filtres.service ? liste.filter((s) => s.code === req.filtres.service) : liste;
   const parService = await Promise.all(
     retenus.map(async (s) =>
-      (await arrivantsDuService(s.id)).map((a) => ({ ...a, serviceCode: s.code, serviceNom: s.nom })),
+      (await arrivantsDuService(s.id)).map((a) => ({
+        ...a,
+        serviceCode: s.code,
+        serviceNom: s.nom,
+      })),
     ),
   );
   res.json({ arrivees: parService.flat() });
@@ -66,25 +74,27 @@ routesArrivees.post('/', validerCorps(schemaArrivee), async (req, res) => {
   const { serviceCode, ...donnees } = req.corps;
   const [service] = await db.select().from(services).where(eq(services.code, serviceCode));
   if (!service) throw new ErreurHttp(400, 'service_inconnu', 'Ce service n’existe pas.');
-  const arrivant = await db.transaction(async (tx) => {
-    const [cree] = await tx
-      .insert(utilisateurs)
-      .values({ ...donnees, serviceId: service.id, role: 'arrivant' })
-      .returning({ id: utilisateurs.id });
-    await tx.insert(accesEquipements).values(
-      equipementsParType[donnees.typePoste].map(([element, serviceResponsable]) => ({
-        utilisateurId: cree.id,
-        element,
-        serviceResponsable,
-      })),
-    );
-    return cree;
-  }).catch((erreur) => {
-    if (erreur.code === '23505' || erreur.cause?.code === '23505') {
-      throw new ErreurHttp(409, 'telephone_utilise', 'Ce numéro de téléphone est déjà utilisé.');
-    }
-    throw erreur;
-  });
+  const arrivant = await db
+    .transaction(async (tx) => {
+      const [cree] = await tx
+        .insert(utilisateurs)
+        .values({ ...donnees, serviceId: service.id, role: 'arrivant' })
+        .returning({ id: utilisateurs.id });
+      await tx.insert(accesEquipements).values(
+        equipementsParType[donnees.typePoste].map(([element, serviceResponsable]) => ({
+          utilisateurId: cree.id,
+          element,
+          serviceResponsable,
+        })),
+      );
+      return cree;
+    })
+    .catch((erreur) => {
+      if (erreur.code === '23505' || erreur.cause?.code === '23505') {
+        throw new ErreurHttp(409, 'telephone_utilise', 'Ce numéro de téléphone est déjà utilisé.');
+      }
+      throw erreur;
+    });
   await journaliser(req.utilisateur.id, 'arrivee_creee', 'succes', `arrivant ${arrivant.id}`);
   res.status(201).json({ arrivee: await trouverArrivant(arrivant.id) });
 });
@@ -104,12 +114,17 @@ routesArrivees.post('/:id/lien', validerParams(schemaId), async (req, res) => {
 });
 
 // US-12, critère 2 : élément propre à un arrivant.
-routesArrivees.post('/:id/acces', validerParams(schemaId), validerCorps(schemaElement), async (req, res) => {
-  const arrivant = await trouverArrivant(req.parametres.id);
-  const [element] = await db
-    .insert(accesEquipements)
-    .values({ utilisateurId: arrivant.id, ...req.corps })
-    .returning();
-  await journaliser(req.utilisateur.id, 'element_ajoute', 'succes', `élément ${element.id}`);
-  res.status(201).json({ element });
-});
+routesArrivees.post(
+  '/:id/acces',
+  validerParams(schemaId),
+  validerCorps(schemaElement),
+  async (req, res) => {
+    const arrivant = await trouverArrivant(req.parametres.id);
+    const [element] = await db
+      .insert(accesEquipements)
+      .values({ utilisateurId: arrivant.id, ...req.corps })
+      .returning();
+    await journaliser(req.utilisateur.id, 'element_ajoute', 'succes', `élément ${element.id}`);
+    res.status(201).json({ element });
+  },
+);

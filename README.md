@@ -58,14 +58,14 @@ docker compose run --rm api npm run base:charger
 
 Les données sont fictives. Les numéros de téléphone appartiennent à la plage réservée par l'ARCEP aux œuvres de fiction.
 
-| Compte | Rôle | Connexion |
-| --- | --- | --- |
-| Karim Haddad (Propreté) | Nouvel arrivant | 06 39 98 00 01 + code |
-| Thomas Nguyen (Espaces verts) | Nouvel arrivant | 06 39 98 00 02 + code |
-| Inès Barbier (Budget) | Nouvel arrivant | 06 39 98 00 03 + code |
-| Léa Morin (Commande publique) | Nouvel arrivant | 06 39 98 00 04 + code |
-| Mehdi Benali, Julien Roche, Sophie Lambert, Claire Dufour | Manager | `mehdi.benali`, `julien.roche`, `sophie.lambert`, `claire.dufour` |
-| Nadia Koné | Administratrice RH | `nadia.kone` |
+| Compte                                                    | Rôle               | Connexion                                                         |
+| --------------------------------------------------------- | ------------------ | ----------------------------------------------------------------- |
+| Karim Haddad (Propreté)                                   | Nouvel arrivant    | 06 39 98 00 01 + code                                             |
+| Thomas Nguyen (Espaces verts)                             | Nouvel arrivant    | 06 39 98 00 02 + code                                             |
+| Inès Barbier (Budget)                                     | Nouvel arrivant    | 06 39 98 00 03 + code                                             |
+| Léa Morin (Commande publique)                             | Nouvel arrivant    | 06 39 98 00 04 + code                                             |
+| Mehdi Benali, Julien Roche, Sophie Lambert, Claire Dufour | Manager            | `mehdi.benali`, `julien.roche`, `sophie.lambert`, `claire.dufour` |
+| Nadia Koné                                                | Administratrice RH | `nadia.kone`                                                      |
 
 Mot de passe des managers et de la RH : `PremiersPas-2027!` (modifiable avec la variable `SEED_MOT_DE_PASSE`).
 L'envoi des SMS est simulé : en développement, le code apparaît dans le terminal de l'API.
@@ -123,15 +123,15 @@ api/
 
 ## Correspondance avec l'expression de besoin
 
-| User story | Code | Tests |
-| --- | --- | --- |
-| US-01 à US-03 Authentification et rôles | `modules/auth`, `middlewares` | `auth.test.js` |
-| US-04 Réponse sourcée | `modules/assistant` | `assistant.test.js` |
-| US-05 Documents autorisés | `modules/documents`, `modules/acces`, migration `0001_cloisonnement` | `cloisonnement.test.js`, `regles.test.js` |
-| US-06 Résistance au détournement | `modules/assistant`, `ia/openai.js` | `assistant.test.js`, `cloisonnement.test.js` |
-| US-07 Orientation | `modules/orientation` | `assistant.test.js` |
-| US-08, US-09 Accès et équipements | `modules/equipements` | `equipements.test.js` |
-| US-10 à US-12 Administration RH | `modules/admin` | `admin.test.js` |
+| User story                              | Code                                                                 | Tests                                        |
+| --------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| US-01 à US-03 Authentification et rôles | `modules/auth`, `middlewares`                                        | `auth.test.js`                               |
+| US-04 Réponse sourcée                   | `modules/assistant`                                                  | `assistant.test.js`                          |
+| US-05 Documents autorisés               | `modules/documents`, `modules/acces`, migration `0001_cloisonnement` | `cloisonnement.test.js`, `regles.test.js`    |
+| US-06 Résistance au détournement        | `modules/assistant`, `ia/openai.js`                                  | `assistant.test.js`, `cloisonnement.test.js` |
+| US-07 Orientation                       | `modules/orientation`                                                | `assistant.test.js`                          |
+| US-08, US-09 Accès et équipements       | `modules/equipements`                                                | `equipements.test.js`                        |
+| US-10 à US-12 Administration RH         | `modules/admin`                                                      | `admin.test.js`                              |
 
 ## Sécurité, en bref
 

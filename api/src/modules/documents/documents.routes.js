@@ -32,7 +32,12 @@ routesDocuments.get('/:id', validerParams(schemaId), async (req, res) => {
     tx.select().from(documents).where(eq(documents.id, req.parametres.id)),
   );
   if (!document || !peutLire(req.utilisateur, document)) {
-    await journaliser(req.utilisateur.id, 'lecture_document', 'refus', `document ${req.parametres.id}`);
+    await journaliser(
+      req.utilisateur.id,
+      'lecture_document',
+      'refus',
+      `document ${req.parametres.id}`,
+    );
     throw introuvable();
   }
   res.json({ document: { ...resume(document), contenu: document.contenu } });

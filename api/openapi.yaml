@@ -44,7 +44,8 @@ components:
             message: { type: string }
             champs:
               type: array
-              items: { type: object, properties: { champ: { type: string }, message: { type: string } } }
+              items:
+                { type: object, properties: { champ: { type: string }, message: { type: string } } }
     Connexion:
       type: object
       properties:
@@ -84,7 +85,11 @@ components:
         niveau:
           type: string
           enum: [tous, direction, service, managers, managers_rh, managers_direction_rh, rh, agent]
-        cibleDirectionId: { type: [integer, 'null'], description: Obligatoire pour direction et managers_direction_rh }
+        cibleDirectionId:
+          {
+            type: [integer, 'null'],
+            description: Obligatoire pour direction et managers_direction_rh,
+          }
         cibleServiceId: { type: [integer, 'null'], description: Obligatoire pour service }
         cibleUtilisateurId: { type: [integer, 'null'], description: Obligatoire pour agent }
         obsolete: { type: boolean }
@@ -121,7 +126,12 @@ paths:
       requestBody:
         content:
           application/json:
-            schema: { type: object, required: [telephone], properties: { telephone: { type: string, examples: ['06 39 98 00 01'] } } }
+            schema:
+              {
+                type: object,
+                required: [telephone],
+                properties: { telephone: { type: string, examples: ['06 39 98 00 01'] } },
+              }
       responses:
         '202': { description: Demande prise en compte }
         '400': { $ref: '#/components/responses/Invalide' }
@@ -136,9 +146,14 @@ paths:
             schema:
               type: object
               required: [telephone, code]
-              properties: { telephone: { type: string }, code: { type: string, pattern: '^\d{6}$' } }
+              properties:
+                { telephone: { type: string }, code: { type: string, pattern: '^\d{6}$' } }
       responses:
-        '200': { description: Session ouverte, content: { application/json: { schema: { $ref: '#/components/schemas/Connexion' } } } }
+        '200':
+          {
+            description: Session ouverte,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Connexion' } } },
+          }
         '400': { description: Code incorrect, expiré ou invalidé après 5 essais }
   /auth/connexion:
     post:
@@ -151,9 +166,14 @@ paths:
             schema:
               type: object
               required: [identifiant, motDePasse]
-              properties: { identifiant: { type: string }, motDePasse: { type: string, format: password } }
+              properties:
+                { identifiant: { type: string }, motDePasse: { type: string, format: password } }
       responses:
-        '200': { description: Session ouverte, content: { application/json: { schema: { $ref: '#/components/schemas/Connexion' } } } }
+        '200':
+          {
+            description: Session ouverte,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Connexion' } } },
+          }
         '401': { description: Identifiant ou mot de passe incorrect }
         '429': { description: Compte bloqué 15 minutes après 5 échecs }
   /auth/deconnexion:
@@ -184,7 +204,15 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { type: object, properties: { documents: { type: array, items: { $ref: '#/components/schemas/ResumeDocument' } } } }
+              schema:
+                {
+                  type: object,
+                  properties:
+                    {
+                      documents:
+                        { type: array, items: { $ref: '#/components/schemas/ResumeDocument' } },
+                    },
+                }
   /documents/{id}:
     get:
       tags: [Documents]
@@ -203,7 +231,12 @@ paths:
       requestBody:
         content:
           application/json:
-            schema: { type: object, required: [question], properties: { question: { type: string, maxLength: 1000 } } }
+            schema:
+              {
+                type: object,
+                required: [question],
+                properties: { question: { type: string, maxLength: 1000 } },
+              }
       responses:
         '200':
           description: Réponse sourcée, ou orientation vers un interlocuteur
@@ -215,7 +248,20 @@ paths:
                     properties:
                       trouve: { const: true }
                       reponse: { type: string }
-                      sources: { type: array, items: { type: object, properties: { id: { type: integer }, numero: { type: string }, titre: { type: string } } } }
+                      sources:
+                        {
+                          type: array,
+                          items:
+                            {
+                              type: object,
+                              properties:
+                                {
+                                  id: { type: integer },
+                                  numero: { type: string },
+                                  titre: { type: string },
+                                },
+                            },
+                        }
                       genereeParIA: { const: true }
                       mention: { type: string }
                   - type: object
@@ -241,7 +287,12 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { type: object, properties: { elements: { type: array, items: { $ref: '#/components/schemas/Element' } } } }
+              schema:
+                {
+                  type: object,
+                  properties:
+                    { elements: { type: array, items: { $ref: '#/components/schemas/Element' } } },
+                }
         '403': { $ref: '#/components/responses/Interdit' }
   /equipe/arrivants:
     get:
@@ -253,7 +304,8 @@ paths:
       tags: [Accès et équipements]
       summary: Suivi d'un arrivant du service, en lecture seule (US-09)
       parameters: [{ $ref: '#/components/parameters/id' }]
-      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/Introuvable' } }
+      responses:
+        { '200': { description: OK }, '404': { $ref: '#/components/responses/Introuvable' } }
 
   /admin/arrivees:
     get:
@@ -288,7 +340,8 @@ paths:
       tags: [Administration RH]
       summary: Fiche d'une arrivée et ses accès
       parameters: [{ $ref: '#/components/parameters/id' }]
-      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/Introuvable' } }
+      responses:
+        { '200': { description: OK }, '404': { $ref: '#/components/responses/Introuvable' } }
   /admin/arrivees/{id}/lien:
     post:
       tags: [Administration RH]
@@ -305,7 +358,12 @@ paths:
       requestBody:
         content:
           application/json:
-            schema: { type: object, required: [element, serviceResponsable], properties: { element: { type: string }, serviceResponsable: { type: string } } }
+            schema:
+              {
+                type: object,
+                required: [element, serviceResponsable],
+                properties: { element: { type: string }, serviceResponsable: { type: string } },
+              }
       responses: { '201': { description: Élément ajouté } }
   /admin/acces/{id}:
     patch:
@@ -316,7 +374,12 @@ paths:
       requestBody:
         content:
           application/json:
-            schema: { type: object, required: [statut], properties: { statut: { type: string, enum: [a_demander, demande, pret, remis] } } }
+            schema:
+              {
+                type: object,
+                required: [statut],
+                properties: { statut: { type: string, enum: [a_demander, demande, pret, remis] } },
+              }
       responses: { '200': { description: Statut mis à jour et journalisé } }
   /admin/documents:
     get:
@@ -327,8 +390,13 @@ paths:
       tags: [Administration RH]
       summary: Publier un document et l'indexer (US-11)
       security: [{ session: [], csrf: [] }]
-      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Document' } } } }
-      responses: { '201': { description: Créé et indexé }, '400': { $ref: '#/components/responses/Invalide' } }
+      requestBody:
+        { content: { application/json: { schema: { $ref: '#/components/schemas/Document' } } } }
+      responses:
+        {
+          '201': { description: Créé et indexé },
+          '400': { $ref: '#/components/responses/Invalide' },
+        }
   /admin/documents/referentiels:
     get:
       tags: [Administration RH]
@@ -345,5 +413,6 @@ paths:
       summary: Modifier un document ou sa diffusion ; effet immédiat (US-11)
       security: [{ session: [], csrf: [] }]
       parameters: [{ $ref: '#/components/parameters/id' }]
-      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Document' } } } }
+      requestBody:
+        { content: { application/json: { schema: { $ref: '#/components/schemas/Document' } } } }
       responses: { '200': { description: Modifié et réindexé } }

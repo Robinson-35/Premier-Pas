@@ -53,7 +53,9 @@ export async function connecterArrivant(nom) {
   const agent = request.agent(app);
   const telephone = ARRIVANTS[nom];
   await agent.post('/api/auth/code/demande').send({ telephone });
-  const res = await agent.post('/api/auth/code/verification').send({ telephone, code: dernierCode() });
+  const res = await agent
+    .post('/api/auth/code/verification')
+    .send({ telephone, code: dernierCode() });
   if (res.status !== 200) throw new Error(`Connexion impossible pour ${nom} : ${res.status}`);
   return session(agent, res.body.jetonCsrf);
 }

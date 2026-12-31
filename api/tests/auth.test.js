@@ -1,7 +1,16 @@
 import { describe, it, expect, beforeEach, beforeAll } from 'vitest';
 import request from 'supertest';
 import pg from 'pg';
-import { app, ARRIVANTS, AGENTS, MOT_DE_PASSE, connecter, dernierCode, rechargerBase, smsEnvoyes } from './outils.js';
+import {
+  app,
+  ARRIVANTS,
+  AGENTS,
+  MOT_DE_PASSE,
+  connecter,
+  dernierCode,
+  rechargerBase,
+  smsEnvoyes,
+} from './outils.js';
 import { reinitialiserEchecs } from '../src/modules/auth/auth.service.js';
 
 const karim = ARRIVANTS.karim;
@@ -20,7 +29,9 @@ beforeEach(() => reinitialiserEchecs());
 
 describe('US-01 Connexion par code reçu par SMS', () => {
   it('envoie un code de 6 chiffres et répond 202', async () => {
-    const res = await request(app).post('/api/auth/code/demande').send({ telephone: '06 39 98 00 01' });
+    const res = await request(app)
+      .post('/api/auth/code/demande')
+      .send({ telephone: '06 39 98 00 01' });
     expect(res.status).toBe(202);
     expect(smsEnvoyes.at(-1).telephone).toBe(karim);
     expect(dernierCode()).toMatch(/^\d{6}$/);
@@ -29,7 +40,9 @@ describe('US-01 Connexion par code reçu par SMS', () => {
   it('donne la même réponse pour un numéro inconnu, sans envoyer de SMS', async () => {
     const avant = smsEnvoyes.length;
     const connu = await request(app).post('/api/auth/code/demande').send({ telephone: karim });
-    const inconnu = await request(app).post('/api/auth/code/demande').send({ telephone: '+33639989999' });
+    const inconnu = await request(app)
+      .post('/api/auth/code/demande')
+      .send({ telephone: '+33639989999' });
     expect(inconnu.status).toBe(connu.status);
     expect(inconnu.body).toEqual(connu.body);
     expect(smsEnvoyes.length).toBe(avant + 1);
@@ -50,14 +63,18 @@ describe('US-01 Connexion par code reçu par SMS', () => {
     const ok = await agent.post('/api/auth/code/verification').send({ telephone: karim, code });
     expect(ok.status).toBe(200);
     expect((await agent.get('/api/moi')).body.utilisateur.prenom).toBe('Karim');
-    const rejoue = await request(app).post('/api/auth/code/verification').send({ telephone: karim, code });
+    const rejoue = await request(app)
+      .post('/api/auth/code/verification')
+      .send({ telephone: karim, code });
     expect(rejoue.status).toBe(400);
   });
 
   it('refuse un code expiré', async () => {
     await request(app).post('/api/auth/code/demande').send({ telephone: karim });
     await requeteAdmin("UPDATE codes_connexion SET expire_le = now() - interval '1 minute'");
-    const res = await request(app).post('/api/auth/code/verification').send({ telephone: karim, code: dernierCode() });
+    const res = await request(app)
+      .post('/api/auth/code/verification')
+      .send({ telephone: karim, code: dernierCode() });
     expect(res.status).toBe(400);
   });
 
@@ -67,10 +84,16 @@ describe('US-01 Connexion par code reçu par SMS', () => {
     const faux = bon === '000000' ? '111111' : '000000';
     const reponses = [];
     for (let i = 0; i < 5; i += 1) {
-      reponses.push(await request(app).post('/api/auth/code/verification').send({ telephone: karim, code: faux }));
+      reponses.push(
+        await request(app)
+          .post('/api/auth/code/verification')
+          .send({ telephone: karim, code: faux }),
+      );
     }
     expect(reponses.at(-1).body.erreur.code).toBe('code_bloque');
-    const apres = await request(app).post('/api/auth/code/verification').send({ telephone: karim, code: bon });
+    const apres = await request(app)
+      .post('/api/auth/code/verification')
+      .send({ telephone: karim, code: bon });
     expect(apres.status).toBe(400);
   });
 });
@@ -100,7 +123,9 @@ describe('US-02 Connexion par identifiant et mot de passe', () => {
 
   it('bloque le compte après 5 échecs, même avec le bon mot de passe', async () => {
     for (let i = 0; i < 5; i += 1) {
-      await request(app).post('/api/auth/connexion').send({ identifiant: AGENTS.sophie, motDePasse: 'x' });
+      await request(app)
+        .post('/api/auth/connexion')
+        .send({ identifiant: AGENTS.sophie, motDePasse: 'x' });
     }
     const res = await request(app)
       .post('/api/auth/connexion')

@@ -5,9 +5,13 @@ import { journalAcces } from '../db/schema.js';
 /** Journal technique au format JSON, une ligne par événement. */
 export const logger = {
   info: (message, donnees = {}) =>
-    console.log(JSON.stringify({ niveau: 'info', date: new Date().toISOString(), message, ...donnees })),
+    console.log(
+      JSON.stringify({ niveau: 'info', date: new Date().toISOString(), message, ...donnees }),
+    ),
   erreur: (message, donnees = {}) =>
-    console.error(JSON.stringify({ niveau: 'erreur', date: new Date().toISOString(), message, ...donnees })),
+    console.error(
+      JSON.stringify({ niveau: 'erreur', date: new Date().toISOString(), message, ...donnees }),
+    ),
 };
 
 /**
@@ -18,6 +22,9 @@ export async function journaliser(utilisateurId, action, resultat, detail = null
   try {
     await db.insert(journalAcces).values({ utilisateurId, action, resultat, detail });
   } catch (erreur) {
-    logger.erreur('Écriture impossible dans le journal des accès', { action, cause: erreur.message });
+    logger.erreur('Écriture impossible dans le journal des accès', {
+      action,
+      cause: erreur.message,
+    });
   }
 }

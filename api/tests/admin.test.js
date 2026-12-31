@@ -16,7 +16,9 @@ const nouvelle = {
 async function journal(action) {
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL_ADMIN });
   await client.connect();
-  const { rows } = await client.query('SELECT * FROM journal_acces WHERE action = $1 ORDER BY id', [action]);
+  const { rows } = await client.query('SELECT * FROM journal_acces WHERE action = $1 ORDER BY id', [
+    action,
+  ]);
   await client.end();
   return rows;
 }
@@ -74,7 +76,9 @@ describe('US-12 Mettre à jour un statut', () => {
   it('le nouveau statut est visible par l’arrivant et son manager, et inscrit au journal', async () => {
     const { body } = await sessions.karim.get('/api/acces/moi');
     const chaussures = body.elements.find((e) => e.element === 'Chaussures de sécurité');
-    const res = await sessions.nadia.patch(`/api/admin/acces/${chaussures.id}`).send({ statut: 'pret' });
+    const res = await sessions.nadia
+      .patch(`/api/admin/acces/${chaussures.id}`)
+      .send({ statut: 'pret' });
     expect(res.status).toBe(200);
 
     const vuParKarim = await sessions.karim.get('/api/acces/moi');
@@ -100,7 +104,10 @@ describe('US-12 Mettre à jour un statut', () => {
     const karim = await sessions.karim.get('/api/moi');
     const res = await sessions.nadia
       .post(`/api/admin/arrivees/${karim.body.utilisateur.id}/acces`)
-      .send({ element: 'Habilitation à la conduite de balayeuse', serviceResponsable: 'Service formation' });
+      .send({
+        element: 'Habilitation à la conduite de balayeuse',
+        serviceResponsable: 'Service formation',
+      });
     expect(res.status).toBe(201);
   });
 });

@@ -26,7 +26,9 @@ async function rechercherExtraits(utilisateur, idsAutorises, vecteur) {
       })
       .from(extraits)
       .innerJoin(documents, eq(documents.id, extraits.documentId))
-      .where(and(inArray(extraits.documentId, idsAutorises), lte(distance, config.IA_SEUIL_DISTANCE)))
+      .where(
+        and(inArray(extraits.documentId, idsAutorises), lte(distance, config.IA_SEUIL_DISTANCE)),
+      )
       .orderBy(asc(distance))
       .limit(NOMBRE_EXTRAITS),
   );

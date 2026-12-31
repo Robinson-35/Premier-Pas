@@ -19,7 +19,9 @@ export function gererErreurs(erreur, req, res, _next) {
     });
   }
   if (erreur instanceof ErreurHttp) {
-    return res.status(erreur.statut).json({ erreur: { code: erreur.code, message: erreur.message } });
+    return res
+      .status(erreur.statut)
+      .json({ erreur: { code: erreur.code, message: erreur.message } });
   }
   if (erreur.type === 'entity.parse.failed' || erreur.type === 'entity.too.large') {
     return res

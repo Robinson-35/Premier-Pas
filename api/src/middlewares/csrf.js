@@ -15,6 +15,7 @@ export function verifierCsrf(req, _res, next) {
   const valide =
     recu.length === attendu.length &&
     crypto.timingSafeEqual(Buffer.from(recu), Buffer.from(attendu));
-  if (!valide) throw new ErreurHttp(403, 'csrf_invalide', 'Jeton de sécurité manquant ou invalide.');
+  if (!valide)
+    throw new ErreurHttp(403, 'csrf_invalide', 'Jeton de sécurité manquant ou invalide.');
   next();
 }

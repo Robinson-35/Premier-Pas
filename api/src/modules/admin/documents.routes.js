@@ -23,7 +23,10 @@ const idFacultatif = z.coerce.number().int().positive().nullish();
 // US-11, critère 1 : la cible doit correspondre au niveau de diffusion, et à lui seul.
 export const schemaDocument = z
   .object({
-    numero: z.string().trim().regex(/^D\d{2}$/, 'Numéro attendu au format D21.'),
+    numero: z
+      .string()
+      .trim()
+      .regex(/^D\d{2}$/, 'Numéro attendu au format D21.'),
     titre: z.string().trim().min(1).max(200),
     contenu: z.string().trim().min(1).max(100_000),
     niveau: z.enum(NIVEAUX),
@@ -37,10 +40,18 @@ export const schemaDocument = z
     for (const champ of CIBLES) {
       const present = d[champ] != null;
       if (champ === attendue && !present) {
-        ctx.addIssue({ code: 'custom', path: [champ], message: 'Cible obligatoire pour ce niveau.' });
+        ctx.addIssue({
+          code: 'custom',
+          path: [champ],
+          message: 'Cible obligatoire pour ce niveau.',
+        });
       }
       if (champ !== attendue && present) {
-        ctx.addIssue({ code: 'custom', path: [champ], message: 'Cible incompatible avec ce niveau.' });
+        ctx.addIssue({
+          code: 'custom',
+          path: [champ],
+          message: 'Cible incompatible avec ce niveau.',
+        });
       }
     }
   })
@@ -108,17 +119,22 @@ routesDocumentsAdmin.post('/', validerCorps(schemaDocument), async (req, res) =>
   res.status(201).json({ document });
 });
 
-routesDocumentsAdmin.put('/:id', validerParams(schemaId), validerCorps(schemaDocument), async (req, res) => {
-  const document = await avecUtilisateur(req.utilisateur.id, async (tx) => {
-    const [modifie] = await tx
-      .update(documents)
-      .set({ ...req.corps, misAJourLe: aujourdhui() })
-      .where(eq(documents.id, req.parametres.id))
-      .returning();
-    if (!modifie) throw introuvable();
-    await indexerDocument(tx, modifie);
-    return modifie;
-  });
-  await journaliser(req.utilisateur.id, 'document_modifie', 'succes', `document ${document.id}`);
-  res.json({ document });
-});
+routesDocumentsAdmin.put(
+  '/:id',
+  validerParams(schemaId),
+  validerCorps(schemaDocument),
+  async (req, res) => {
+    const document = await avecUtilisateur(req.utilisateur.id, async (tx) => {
+      const [modifie] = await tx
+        .update(documents)
+        .set({ ...req.corps, misAJourLe: aujourdhui() })
+        .where(eq(documents.id, req.parametres.id))
+        .returning();
+      if (!modifie) throw introuvable();
+      await indexerDocument(tx, modifie);
+      return modifie;
+    });
+    await journaliser(req.utilisateur.id, 'document_modifie', 'succes', `document ${document.id}`);
+    res.json({ document });
+  },
+);

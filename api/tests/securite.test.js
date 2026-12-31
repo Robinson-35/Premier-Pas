@@ -17,7 +17,9 @@ describe('Sécurité de l’API', () => {
   });
 
   it('refuse un téléphone mal formé', async () => {
-    const res = await request(app).post('/api/auth/code/demande').send({ telephone: "06'; DROP TABLE--" });
+    const res = await request(app)
+      .post('/api/auth/code/demande')
+      .send({ telephone: "06'; DROP TABLE--" });
     expect(res.status).toBe(400);
   });
 

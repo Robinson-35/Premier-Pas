@@ -14,7 +14,8 @@ async function managerDuService(serviceId) {
 /** Liste des interlocuteurs, manager et accueil RH en tête (US-07). */
 export async function listerInterlocuteurs(utilisateur) {
   const liste = await db.select().from(interlocuteurs).orderBy(asc(interlocuteurs.ordre));
-  const manager = utilisateur.role === 'arrivant' ? await managerDuService(utilisateur.serviceId) : null;
+  const manager =
+    utilisateur.role === 'arrivant' ? await managerDuService(utilisateur.serviceId) : null;
   const resultat = liste.map(({ motsCles: _m, ...i }) =>
     i.roleInterlocuteur === 'Votre manager' && manager
       ? { ...i, roleInterlocuteur: `${manager.prenom} ${manager.nom}, ${manager.poste}` }

@@ -19,7 +19,9 @@ export function peutLire(utilisateur, document) {
     case 'managers_rh':
       return utilisateur.role === 'manager';
     case 'managers_direction_rh':
-      return utilisateur.role === 'manager' && utilisateur.directionId === document.cibleDirectionId;
+      return (
+        utilisateur.role === 'manager' && utilisateur.directionId === document.cibleDirectionId
+      );
     case 'agent':
       return utilisateur.id === document.cibleUtilisateurId;
     case 'rh':

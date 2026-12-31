@@ -19,7 +19,9 @@ export async function preparerBase(urlAdmin = config.DATABASE_URL_ADMIN) {
     if (existe.rowCount === 0) {
       // Le mot de passe ne peut pas être passé en paramètre dans CREATE ROLE :
       // il est échappé par la fonction de PostgreSQL prévue à cet effet.
-      const { rows } = await client.query('SELECT quote_literal($1) AS mdp', [config.APP_DB_PASSWORD]);
+      const { rows } = await client.query('SELECT quote_literal($1) AS mdp', [
+        config.APP_DB_PASSWORD,
+      ]);
       await client.query(
         `CREATE ROLE premierpas_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD ${rows[0].mdp}`,
       );

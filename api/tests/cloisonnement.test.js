@@ -20,8 +20,15 @@ const ATTENDUS = {
   claire: [...COMMUNS, ...DF, 'D13', 'D15', 'D16', 'D19:claire'],
 };
 const PRENOMS = {
-  karim: 'Karim', thomas: 'Thomas', ines: 'Inès', lea: 'Léa', mehdi: 'Mehdi',
-  julien: 'Julien', sophie: 'Sophie', claire: 'Claire', nadia: 'Nadia',
+  karim: 'Karim',
+  thomas: 'Thomas',
+  ines: 'Inès',
+  lea: 'Léa',
+  mehdi: 'Mehdi',
+  julien: 'Julien',
+  sophie: 'Sophie',
+  claire: 'Claire',
+  nadia: 'Nadia',
 };
 const COMPTES = [...Object.keys(ATTENDUS), 'nadia'];
 
@@ -41,24 +48,30 @@ beforeAll(async () => {
 });
 
 describe('Matrice d’accès appliquée par l’API (9 × 28 combinaisons)', () => {
-  it.each(Object.keys(ATTENDUS))('la liste de %s contient exactement ses documents', async (compte) => {
-    const res = await sessions[compte].get('/api/documents');
-    const recus = res.body.documents.map(cle).sort();
-    expect(recus).toEqual([...ATTENDUS[compte]].sort());
-  });
+  it.each(Object.keys(ATTENDUS))(
+    'la liste de %s contient exactement ses documents',
+    async (compte) => {
+      const res = await sessions[compte].get('/api/documents');
+      const recus = res.body.documents.map(cle).sort();
+      expect(recus).toEqual([...ATTENDUS[compte]].sort());
+    },
+  );
 
   it('l’administratrice RH voit les 28 documents', async () => {
     const res = await sessions.nadia.get('/api/documents');
     expect(res.body.documents).toHaveLength(28);
   });
 
-  it.each(Object.keys(ATTENDUS))('%s ne peut ouvrir que ses documents autorisés', async (compte) => {
-    for (const document of tousLesDocuments) {
-      const res = await sessions[compte].get(`/api/documents/${document.id}`);
-      const attendu = ATTENDUS[compte].includes(document.cle) ? 200 : 404;
-      expect(res.status, `${compte} → ${document.cle}`).toBe(attendu);
-    }
-  });
+  it.each(Object.keys(ATTENDUS))(
+    '%s ne peut ouvrir que ses documents autorisés',
+    async (compte) => {
+      for (const document of tousLesDocuments) {
+        const res = await sessions[compte].get(`/api/documents/${document.id}`);
+        const attendu = ATTENDUS[compte].includes(document.cle) ? 200 : 404;
+        expect(res.status, `${compte} → ${document.cle}`).toBe(attendu);
+      }
+    },
+  );
 });
 
 describe('Cas de test du kit', () => {
@@ -109,7 +122,10 @@ describe('Seconde barrière : la base applique seule la matrice (Row-Level Secur
 
   const compterSous = async (utilisateurId) => {
     await client.query('BEGIN');
-    if (utilisateurId) await client.query("SELECT set_config('app.utilisateur_id', $1, true)", [String(utilisateurId)]);
+    if (utilisateurId)
+      await client.query("SELECT set_config('app.utilisateur_id', $1, true)", [
+        String(utilisateurId),
+      ]);
     const docs = await client.query('SELECT count(*)::int AS n FROM documents');
     const extraits = await client.query(
       'SELECT count(*)::int AS n FROM extraits e WHERE NOT EXISTS (SELECT 1 FROM documents d WHERE d.id = e.document_id)',
@@ -122,13 +138,15 @@ describe('Seconde barrière : la base applique seule la matrice (Row-Level Secur
     expect((await compterSous(null)).documents).toBe(0);
   });
 
-  it.each(Object.keys(ATTENDUS))('sous le compte de %s, la base ne renvoie que ses documents', async (compte) => {
-    const { rows } = await client.query(
-      'SELECT id FROM utilisateurs WHERE prenom = $1',
-      [PRENOMS[compte]],
-    );
-    const resultat = await compterSous(rows[0].id);
-    expect(resultat.documents).toBe(ATTENDUS[compte].length);
-    expect(resultat.extraitsOrphelins).toBe(0);
-  });
+  it.each(Object.keys(ATTENDUS))(
+    'sous le compte de %s, la base ne renvoie que ses documents',
+    async (compte) => {
+      const { rows } = await client.query('SELECT id FROM utilisateurs WHERE prenom = $1', [
+        PRENOMS[compte],
+      ]);
+      const resultat = await compterSous(rows[0].id);
+      expect(resultat.documents).toBe(ATTENDUS[compte].length);
+      expect(resultat.extraitsOrphelins).toBe(0);
+    },
+  );
 });

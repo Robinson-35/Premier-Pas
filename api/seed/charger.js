@@ -35,7 +35,9 @@ async function chargerOrganisation(db) {
   const servs = parCode(
     await db
       .insert(t.services)
-      .values(kit.services.map(({ direction, ...s }) => ({ ...s, directionId: dirs[direction].id })))
+      .values(
+        kit.services.map(({ direction, ...s }) => ({ ...s, directionId: dirs[direction].id })),
+      )
       .returning(),
   );
   return { dirs, servs };
@@ -91,7 +93,9 @@ async function chargerDocuments(db, dirs, servs, comptes) {
         titre: meta.titre,
         contenu,
         niveau: meta.niveau,
-        cibleDirectionId: ['direction', 'managers_direction_rh'].includes(meta.niveau) ? dirs[meta.cible].id : null,
+        cibleDirectionId: ['direction', 'managers_direction_rh'].includes(meta.niveau)
+          ? dirs[meta.cible].id
+          : null,
         cibleServiceId: meta.niveau === 'service' ? servs[meta.cible].id : null,
         obsolete: meta.obsolete ?? false,
         misAJourLe: meta.date,
@@ -102,7 +106,11 @@ async function chargerDocuments(db, dirs, servs, comptes) {
   for (const c of comptes) {
     const service = kit.services.find((s) => s.code === c.service);
     const finEssai = c.dateArrivee ? ajouterMois(c.dateArrivee, c.essai) : null;
-    const contenu = kit.dossierIndividuel({ ...c, serviceNom: service.nom, site: service.site }, c.dateArrivee, finEssai);
+    const contenu = kit.dossierIndividuel(
+      { ...c, serviceNom: service.nom, site: service.site },
+      c.dateArrivee,
+      finEssai,
+    );
     const [doc] = await db
       .insert(t.documents)
       .values({

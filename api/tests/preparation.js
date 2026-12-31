@@ -8,7 +8,9 @@ export default async function preparation() {
   maintenance.pathname = '/postgres';
   const client = new pg.Client({ connectionString: maintenance.toString() });
   await client.connect();
-  const { rowCount } = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [nomBase]);
+  const { rowCount } = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [
+    nomBase,
+  ]);
   if (rowCount === 0) await client.query(`CREATE DATABASE "${nomBase}"`);
   await client.end();
 

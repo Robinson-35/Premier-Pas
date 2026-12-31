@@ -5,5 +5,8 @@ export const schemaTelephone = z
   .string()
   .trim()
   .transform((v) => v.replace(/[\s.-]/g, ''))
-  .refine((v) => /^(?:0[1-9]\d{8}|\+33[1-9]\d{8})$/.test(v), 'Numéro de téléphone français attendu.')
+  .refine(
+    (v) => /^(?:0[1-9]\d{8}|\+33[1-9]\d{8})$/.test(v),
+    'Numéro de téléphone français attendu.',
+  )
   .transform((v) => (v.startsWith('0') ? `+33${v.slice(1)}` : v));

@@ -5,14 +5,23 @@ import { validerCorps } from '../../middlewares/valider.js';
 import { exigerSession } from '../../middlewares/session.js';
 import { limiteConnexion } from '../../middlewares/limiteurs.js';
 import { connecterAvecMotDePasse, demanderCode, verifierCode } from './auth.service.js';
-import { creerSession, NOM_COOKIE, optionsCookie, purgerSessions, supprimerSession } from './sessions.js';
+import {
+  creerSession,
+  NOM_COOKIE,
+  optionsCookie,
+  purgerSessions,
+  supprimerSession,
+} from './sessions.js';
 
 export const routesAuth = Router();
 
 const schemaDemande = z.object({ telephone: schemaTelephone });
 const schemaVerification = z.object({
   telephone: schemaTelephone,
-  code: z.string().trim().regex(/^\d{6}$/, 'Le code compte 6 chiffres.'),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Le code compte 6 chiffres.'),
 });
 const schemaConnexion = z.object({
   identifiant: z.string().trim().min(1).max(100),
@@ -31,11 +40,16 @@ routesAuth.post('/code/demande', limiteConnexion, validerCorps(schemaDemande), a
   res.status(202).json({ message: 'Si ce numéro est enregistré, un code vient d’être envoyé.' });
 });
 
-routesAuth.post('/code/verification', limiteConnexion, validerCorps(schemaVerification), async (req, res) => {
-  const utilisateurId = await verifierCode(req.corps.telephone, req.corps.code);
-  const jetonCsrf = await ouvrirSession(res, utilisateurId);
-  res.json({ connecte: true, jetonCsrf });
-});
+routesAuth.post(
+  '/code/verification',
+  limiteConnexion,
+  validerCorps(schemaVerification),
+  async (req, res) => {
+    const utilisateurId = await verifierCode(req.corps.telephone, req.corps.code);
+    const jetonCsrf = await ouvrirSession(res, utilisateurId);
+    res.json({ connecte: true, jetonCsrf });
+  },
+);
 
 routesAuth.post('/connexion', limiteConnexion, validerCorps(schemaConnexion), async (req, res) => {
   const utilisateurId = await connecterAvecMotDePasse(req.corps.identifiant, req.corps.motDePasse);

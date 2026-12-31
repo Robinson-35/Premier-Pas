@@ -19,7 +19,9 @@ export function listerElements(utilisateurId) {
 
 /** Un élément est en retard s'il n'est pas prêt alors que la date d'arrivée est passée (US-09). */
 export function enRetard(element, dateArrivee, aujourdhui = new Date().toISOString().slice(0, 10)) {
-  return Boolean(dateArrivee) && dateArrivee <= aujourdhui && !STATUTS_PRETS.includes(element.statut);
+  return (
+    Boolean(dateArrivee) && dateArrivee <= aujourdhui && !STATUTS_PRETS.includes(element.statut)
+  );
 }
 
 export function avecRetards(elements, dateArrivee) {

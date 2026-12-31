@@ -19,11 +19,17 @@ const neutraliser = (texte) => texte.replace(/</g, '‹').replace(/>/g, '›');
 
 export function construireMessages(question, extraits) {
   const blocs = extraits
-    .map((e) => `<extrait document="${e.numero}" titre="${neutraliser(e.titre)}">\n${neutraliser(e.texte)}\n</extrait>`)
+    .map(
+      (e) =>
+        `<extrait document="${e.numero}" titre="${neutraliser(e.titre)}">\n${neutraliser(e.texte)}\n</extrait>`,
+    )
     .join('\n');
   return [
     { role: 'system', content: CONSIGNES },
-    { role: 'user', content: `Extraits :\n${blocs}\n\n<question>\n${neutraliser(question)}\n</question>` },
+    {
+      role: 'user',
+      content: `Extraits :\n${blocs}\n\n<question>\n${neutraliser(question)}\n</question>`,
+    },
   ];
 }
 
