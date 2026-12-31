@@ -290,7 +290,7 @@ export const statutsInitiaux = {
   '+33639980004': ['remis', 'remis', 'remis', 'demande', 'demande', 'remis'],
 };
 
-export function dossierIndividuel(compte, dateArrivee, finEssai) {
+export function dossierIndividuel(compte, dateArrivee, finEssai, manager = null) {
   const lignes = [
     `# Dossier individuel — ${compte.prenom} ${compte.nom}`,
     '',
@@ -300,6 +300,9 @@ export function dossierIndividuel(compte, dateArrivee, finEssai) {
     '## Affectation',
     `Poste : ${compte.poste}. Service : ${compte.serviceNom}, ${compte.site}.`,
   ];
+  if (manager) {
+    lignes.push('', '## Votre manager', `Votre manager est ${manager}.`);
+  }
   if (dateArrivee) {
     lignes.push(
       '',

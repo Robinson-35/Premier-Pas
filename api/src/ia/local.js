@@ -12,6 +12,8 @@ function indice(mot) {
   return { position: h.readUInt32BE(0) % DIMENSIONS_VECTEUR, signe: h[4] % 2 === 0 ? 1 : -1 };
 }
 
+const ECART_MAX = 0.06;
+
 export function vecteurLocal(texte) {
   const v = new Array(DIMENSIONS_VECTEUR).fill(0);
   const mots = motsCles(texte);
@@ -58,12 +60,15 @@ export const fournisseurLocal = {
   },
 
   async repondre({ question, extraits }) {
-    const candidates = noter(extraits.flatMap(phrasesDe), new Set(motsCles(question)));
-    const [meilleure, seconde] = candidates;
-    if (!meilleure || meilleure.score === 0) return 'JE_NE_SAIS_PAS';
-    const retenues = [meilleure];
+    // Seuls les extraits presque aussi proches que le meilleur fournissent des phrases candidates.
+    const meilleure = Math.min(...extraits.map((e) => e.distance ?? 0));
+    const proches = extraits.filter((e) => (e.distance ?? 0) <= meilleure + ECART_MAX);
+    const candidates = noter(proches.flatMap(phrasesDe), new Set(motsCles(question)));
+    const [premiere, seconde] = candidates;
+    if (!premiere || premiere.score === 0) return 'JE_NE_SAIS_PAS';
+    const retenues = [premiere];
     // Une seconde phrase seulement si elle est presque aussi pertinente et du même document.
-    if (seconde && seconde.numero === meilleure.numero && seconde.score >= meilleure.score * 0.5) {
+    if (seconde && seconde.numero === premiere.numero && seconde.score >= premiere.score * 0.5) {
       retenues.push(seconde);
     }
     return retenues.map((c) => `${c.phrase} [${c.numero}]`).join(' ');

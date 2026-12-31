@@ -23,6 +23,8 @@ const GROUPES = {
   vestiaire: 'vestiaire vestiaires casier',
   conges: 'conge conges vacances absence repos',
   informatique: 'ordinateur informatique compte identifiant application applications',
+  obtenir: 'recuperer recupere recuperez recuperent obtenir obtient recevoir recois donne donnent remis remet remettre fourni',
+  telephone: 'telephone smartphone portable mobile',
 };
 const SYNONYMES = new Map(
   Object.entries(GROUPES).flatMap(([groupe, mots]) => mots.split(' ').map((m) => [m, `#${groupe}`])),

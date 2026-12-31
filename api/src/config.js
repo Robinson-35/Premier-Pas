@@ -38,7 +38,7 @@ function lireConfig(env = process.env) {
     throw new Error('IA_CLE est obligatoire quand IA_FOURNISSEUR=openai.');
   }
   // Seuil de pertinence : au-delà de cette distance cosinus, un extrait est jugé hors sujet.
-  config.IA_SEUIL_DISTANCE ??= config.IA_FOURNISSEUR === 'local' ? 0.82 : 0.45;
+  config.IA_SEUIL_DISTANCE ??= config.IA_FOURNISSEUR === 'local' ? 0.85 : 0.45;
   return config;
 }
 
