@@ -4,7 +4,8 @@
   "description": "Premiers Pas — accompagnement des nouveaux arrivants de l'AMSP (MVP)",
   "type": "module",
   "workspaces": [
-    "api"
+    "api",
+    "web"
   ],
   "engines": {
     "node": ">=22"
@@ -14,13 +15,18 @@
     "format": "prettier --write .",
     "format:verifier": "prettier --check .",
     "test": "npm run test -w api",
-    "audit": "npm audit --audit-level=high"
+    "audit": "npm audit --audit-level=high",
+    "dev:api": "npm run dev -w api",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w web"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "eslint": "^9.17.0",
     "eslint-plugin-security": "^3.0.1",
     "globals": "^15.14.0",
-    "prettier": "^3.4.2"
+    "prettier": "^3.4.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0"
   }
 }

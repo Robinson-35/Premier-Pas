@@ -47,6 +47,14 @@ Le MVP fonctionne sur les données fictives du kit : 5 services, 9 comptes de te
 
    Vérification : http://localhost:3000/api/sante répond `{"statut":"ok"}`.
 
+7. Dans un second terminal, lancer l'interface :
+
+   ```bash
+   npm run dev -w web
+   ```
+
+   Puis ouvrir http://localhost:5173. Vite transmet les appels `/api` à l'API : les deux terminaux doivent rester ouverts.
+
 Pour tout lancer dans Docker, derrière Caddy en HTTPS (https://localhost:8443) :
 
 ```bash
@@ -98,6 +106,10 @@ Elle peut être lue avec https://editor.swagger.io ou une extension OpenAPI de V
 ## Organisation du code
 
 ```
+web/                        Interface React (Vite), mobile d'abord
+├── src/pages/              Les 15 écrans E01 à E15 de l'expression de besoin
+├── src/composants/         Gabarit, champs, statuts, affichage des documents
+└── src/outils/             Client de l'API, session, libellés
 api/
 ├── openapi.yaml            Spécification de l'API
 ├── seed/                   Jeu de données du kit : comptes, documents D01 à D20
@@ -141,3 +153,4 @@ api/
 - Cloisonnement en trois points : filtrage dans le code, Row-Level Security dans la base, contrôle des sources citées avant l'affichage.
 - Aucune question posée à l'assistant n'est enregistrée ; le journal des accès ne contient aucun contenu.
 - Secrets hors du code (fichier `.env`, jamais versionné) ; HTTPS par Caddy, y compris en local.
+- Interface : aucun HTML injecté (`dangerouslySetInnerHTML` interdit par ESLint) ; le contenu des documents est affiché comme du texte ; politique de sécurité du contenu (CSP) stricte servie par Caddy.

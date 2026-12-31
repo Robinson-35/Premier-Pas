@@ -19,8 +19,10 @@ https://localhost:8443 {
 		reverse_proxy api:3000
 	}
 
-	# L'interface React sera servie ici à l'étape suivante.
+	# Interface React : toute adresse inconnue renvoie index.html (application monopage).
 	handle {
-		respond "Premiers Pas : l'API est disponible sous /api." 200
+		root * /srv
+		try_files {path} /index.html
+		file_server
 	}
 }

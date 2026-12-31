@@ -30,12 +30,14 @@ services:
       postgres:
         condition: service_healthy
 
+  # Caddy sert l'interface React (construite dans l'image) et transmet /api à l'API.
   caddy:
-    image: caddy:2
+    build:
+      context: .
+      dockerfile: web/Dockerfile
     ports:
       - '8443:8443'
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy:/data
     depends_on:
       - api
