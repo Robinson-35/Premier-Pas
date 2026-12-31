@@ -8,6 +8,10 @@ export const ia = {
   vecteur(texte) {
     return this.fournisseur.vecteur(texte);
   },
+  /** Plusieurs textes en un seul appel : indispensable pour indexer sans saturer le fournisseur. */
+  vecteurs(textes) {
+    return this.fournisseur.vecteurs(textes);
+  },
   repondre(entree) {
     return this.fournisseur.repondre(entree);
   },

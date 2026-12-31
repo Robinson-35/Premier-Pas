@@ -59,6 +59,10 @@ export const fournisseurLocal = {
     return vecteurLocal(texte);
   },
 
+  async vecteurs(textes) {
+    return textes.map(vecteurLocal);
+  },
+
   async repondre({ question, extraits }) {
     // Seuls les extraits presque aussi proches que le meilleur fournissent des phrases candidates.
     const meilleure = Math.min(...extraits.map((e) => e.distance ?? 0));
