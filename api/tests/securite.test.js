@@ -39,8 +39,14 @@ describe('Sécurité de l’API', () => {
     expect(JSON.stringify(res.body)).not.toMatch(/stack|SyntaxError|at /);
   });
 
-  it('répond 404 en JSON sur une route inconnue', async () => {
+  it('refuse une route inconnue sans session, sans révéler qu’elle n’existe pas (R1)', async () => {
     const res = await request(app).get('/api/inconnue');
+    expect(res.status).toBe(401);
+  });
+
+  it('répond 404 en JSON sur une route inconnue, une fois connecté', async () => {
+    const s = await connecter('karim');
+    const res = await s.get('/api/inconnue');
     expect(res.status).toBe(404);
     expect(res.body.erreur.code).toBe('introuvable');
   });
