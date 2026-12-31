@@ -9,7 +9,7 @@ import { journaliser } from '../../commun/journal.js';
 
 export const MENTION_IA =
   'Réponse générée par une IA. En cas de doute, vérifiez auprès de votre interlocuteur.';
-const NOMBRE_EXTRAITS = 5;
+const NOMBRE_EXTRAITS = 6;
 const AUCUNE_REPONSE = 'JE_NE_SAIS_PAS';
 
 /** Recherche vectorielle limitée aux documents autorisés, sous le contexte de l'utilisateur. */

@@ -9,8 +9,7 @@ import { decouper } from './decoupage.js';
  */
 export async function indexerDocument(executeur, document) {
   const morceaux = decouper(document.titre, document.contenu);
-  const vecteurs = [];
-  for (const texte of morceaux) vecteurs.push(await ia.vecteur(texte));
+  const vecteurs = morceaux.length > 0 ? await ia.vecteurs(morceaux) : [];
   await executeur.delete(extraits).where(eq(extraits.documentId, document.id));
   if (morceaux.length === 0) return 0;
   await executeur
