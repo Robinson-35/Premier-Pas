@@ -24,6 +24,9 @@ describe('US-04 Réponse sourcée à partir des documents autorisés', () => {
     ['karim', 'Où récupérer mes chaussures de sécurité ?', 'D08'],
     ['karim', 'Ai-je le droit d’utiliser une IA pour rédiger un courrier ?', 'D03'],
     ['karim', 'Quand aura lieu la prochaine journée d’intégration ?', 'D20'],
+    ['karim', 'À quelle heure je commence mon premier jour ?', 'D08'],
+    ['karim', 'Je suis malade, que dois-je faire ?', 'D04'],
+    ['karim', 'Quand suis-je payé ?', 'D06'],
     ['ines', 'C’est quoi un service fait ?', 'D12'],
     ['ines', 'Qui valide mes bons de commande au-dessus de 5 000 € ?', 'D12'],
     ['ines', 'Combien de temps faut-il pour avoir accès à l’application financière ?', 'D05'],
@@ -62,6 +65,15 @@ describe('US-04 Réponse sourcée à partir des documents autorisés', () => {
 });
 
 describe('US-07 Orientation quand l’assistant n’a pas de réponse', () => {
+  it('affiche le manager de l’arrivant en tête, avec son téléphone', async () => {
+    const res = await sessions.karim.get('/api/interlocuteurs');
+    expect(res.body.interlocuteurs[0]).toMatchObject({
+      sujet: 'Mon manager',
+      roleInterlocuteur: 'Mehdi Benali',
+      telephone: '06 39 98 00 11',
+    });
+  });
+
   it('oriente « pas à l’aise dans mon équipe » vers l’accueil RH, pas vers le manager', async () => {
     ia.fournisseur = { ...fournisseurLocal, repondre: async () => 'JE_NE_SAIS_PAS' };
     const res = await poser(
