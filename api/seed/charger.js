@@ -8,6 +8,7 @@ import * as t from '../src/db/schema.js';
 import { indexerDocument } from '../src/modules/documents/indexation.js';
 import { hacherMotDePasse } from '../src/modules/auth/auth.service.js';
 import { motsCles } from '../src/ia/texte.js';
+import { afficherTelephone } from '../src/commun/telephone.js';
 import * as kit from './donnees.js';
 
 const dossierDocuments = path.join(path.dirname(fileURLToPath(import.meta.url)), 'documents');
@@ -108,10 +109,16 @@ async function chargerDocuments(db, dirs, servs, comptes) {
   for (const c of comptes) {
     const service = kit.services.find((s) => s.code === c.service);
     const finEssai = c.dateArrivee ? ajouterMois(c.dateArrivee, c.essai) : null;
+    const chef = comptes.find((m) => m.role === 'manager' && m.service === c.service);
+    const manager =
+      c.role === 'arrivant' && chef
+        ? `${chef.prenom} ${chef.nom}, ${chef.poste.toLowerCase()}, joignable au ${afficherTelephone(chef.telephone)}`
+        : null;
     const contenu = kit.dossierIndividuel(
       { ...c, serviceNom: service.nom, site: service.site },
       c.dateArrivee,
       finEssai,
+      manager,
     );
     const [doc] = await db
       .insert(t.documents)

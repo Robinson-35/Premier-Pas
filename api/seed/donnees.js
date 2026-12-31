@@ -72,7 +72,7 @@ export const comptes = [
     service: 'PROP',
     role: 'manager',
     typePoste: 'terrain',
-    identifiant: 'mehdi.benali',
+    identifiant: 'mehdi.benali', telephone: '+33639980011',
     contrat: 'Fonctionnaire titulaire',
   },
   {
@@ -82,7 +82,7 @@ export const comptes = [
     service: 'EV',
     role: 'manager',
     typePoste: 'terrain',
-    identifiant: 'julien.roche',
+    identifiant: 'julien.roche', telephone: '+33639980012',
     contrat: 'Fonctionnaire titulaire',
   },
   {
@@ -92,7 +92,7 @@ export const comptes = [
     service: 'BUD',
     role: 'manager',
     typePoste: 'administratif',
-    identifiant: 'sophie.lambert',
+    identifiant: 'sophie.lambert', telephone: '+33639980013',
     contrat: 'Fonctionnaire titulaire',
   },
   {
@@ -102,7 +102,7 @@ export const comptes = [
     service: 'CP',
     role: 'manager',
     typePoste: 'administratif',
-    identifiant: 'claire.dufour',
+    identifiant: 'claire.dufour', telephone: '+33639980014',
     contrat: 'Fonctionnaire titulaire',
   },
   {
@@ -112,7 +112,7 @@ export const comptes = [
     service: 'ACC',
     role: 'rh',
     typePoste: 'administratif',
-    identifiant: 'nadia.kone',
+    identifiant: 'nadia.kone', telephone: '+33639980015',
     contrat: 'Fonctionnaire titulaire',
   },
 ];
@@ -290,7 +290,7 @@ export const statutsInitiaux = {
   '+33639980004': ['remis', 'remis', 'remis', 'demande', 'demande', 'remis'],
 };
 
-export function dossierIndividuel(compte, dateArrivee, finEssai) {
+export function dossierIndividuel(compte, dateArrivee, finEssai, manager = null) {
   const lignes = [
     `# Dossier individuel — ${compte.prenom} ${compte.nom}`,
     '',
@@ -300,6 +300,9 @@ export function dossierIndividuel(compte, dateArrivee, finEssai) {
     '## Affectation',
     `Poste : ${compte.poste}. Service : ${compte.serviceNom}, ${compte.site}.`,
   ];
+  if (manager) {
+    lignes.push('', '## Votre manager', `Votre manager est ${manager}.`);
+  }
   if (dateArrivee) {
     lignes.push(
       '',

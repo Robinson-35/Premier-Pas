@@ -2,10 +2,16 @@ import { and, asc, eq } from 'drizzle-orm';
 import { db } from '../../db/client.js';
 import { interlocuteurs, utilisateurs } from '../../db/schema.js';
 import { motsCles } from '../../ia/texte.js';
+import { afficherTelephone } from '../../commun/telephone.js';
 
 async function managerDuService(serviceId) {
   const [manager] = await db
-    .select({ prenom: utilisateurs.prenom, nom: utilisateurs.nom, poste: utilisateurs.poste })
+    .select({
+      prenom: utilisateurs.prenom,
+      nom: utilisateurs.nom,
+      poste: utilisateurs.poste,
+      telephone: utilisateurs.telephone,
+    })
     .from(utilisateurs)
     .where(and(eq(utilisateurs.serviceId, serviceId), eq(utilisateurs.role, 'manager')));
   return manager;
@@ -18,7 +24,11 @@ export async function listerInterlocuteurs(utilisateur) {
     utilisateur.role === 'arrivant' ? await managerDuService(utilisateur.serviceId) : null;
   const resultat = liste.map(({ motsCles: _m, ...i }) =>
     i.roleInterlocuteur === 'Votre manager' && manager
-      ? { ...i, roleInterlocuteur: `${manager.prenom} ${manager.nom}, ${manager.poste}` }
+      ? {
+          ...i,
+          roleInterlocuteur: `${manager.prenom} ${manager.nom}, ${manager.poste}`,
+          telephone: afficherTelephone(manager.telephone),
+        }
       : i,
   );
   if (manager) {
@@ -27,7 +37,7 @@ export async function listerInterlocuteurs(utilisateur) {
       sujet: 'Mon manager',
       roleInterlocuteur: `${manager.prenom} ${manager.nom}`,
       contact: manager.poste,
-      telephone: null,
+      telephone: afficherTelephone(manager.telephone),
       ordre: -1,
     });
   }
