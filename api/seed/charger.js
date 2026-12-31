@@ -85,6 +85,8 @@ async function chargerEquipements(db, comptes) {
 async function chargerDocuments(db, dirs, servs, comptes) {
   const aIndexer = [];
   for (const meta of kit.documents) {
+    // Chemin construit à partir de la liste fixe du kit (D01 à D20), jamais d'une saisie.
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
     const contenu = await fs.readFile(path.join(dossierDocuments, `${meta.numero}.md`), 'utf8');
     const [doc] = await db
       .insert(t.documents)

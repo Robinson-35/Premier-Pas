@@ -38,7 +38,7 @@ export const schemaDocument = z
   .superRefine((d, ctx) => {
     const attendue = ciblePourNiveau[d.niveau];
     for (const champ of CIBLES) {
-      const present = d[champ] != null;
+      const present = d[champ] !== null && d[champ] !== undefined;
       if (champ === attendue && !present) {
         ctx.addIssue({
           code: 'custom',

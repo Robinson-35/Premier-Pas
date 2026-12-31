@@ -1,3 +1,15 @@
+// Une règle par niveau de diffusion ; un niveau absent de cette table n'est jamais lisible.
+const REGLES = {
+  tous: () => true,
+  direction: (u, d) => u.directionId === d.cibleDirectionId,
+  service: (u, d) => u.serviceId === d.cibleServiceId,
+  managers: (u) => u.role === 'manager',
+  managers_rh: (u) => u.role === 'manager',
+  managers_direction_rh: (u, d) => u.role === 'manager' && u.directionId === d.cibleDirectionId,
+  agent: (u, d) => u.id === d.cibleUtilisateurId,
+  rh: () => false,
+};
+
 /**
  * Première barrière du cloisonnement : la matrice d'accès du kit, écrite en code.
  * La même règle est appliquée une seconde fois par la base (migration 0001_cloisonnement).
@@ -8,26 +20,8 @@
  */
 export function peutLire(utilisateur, document) {
   if (utilisateur.role === 'rh') return true;
-  switch (document.niveau) {
-    case 'tous':
-      return true;
-    case 'direction':
-      return utilisateur.directionId === document.cibleDirectionId;
-    case 'service':
-      return utilisateur.serviceId === document.cibleServiceId;
-    case 'managers':
-    case 'managers_rh':
-      return utilisateur.role === 'manager';
-    case 'managers_direction_rh':
-      return (
-        utilisateur.role === 'manager' && utilisateur.directionId === document.cibleDirectionId
-      );
-    case 'agent':
-      return utilisateur.id === document.cibleUtilisateurId;
-    case 'rh':
-    default:
-      return false;
-  }
+  const regle = Object.hasOwn(REGLES, document.niveau) ? REGLES[document.niveau] : null;
+  return regle ? regle(utilisateur, document) : false;
 }
 
 /** Libellé affiché à l'agent pour regrouper ses documents (US-05). */

@@ -7,7 +7,7 @@ export function routeInconnue(_req, _res, next) {
 }
 
 /** Gestionnaire d'erreurs unique : réponses au même format, jamais de détail technique (R6). */
-// eslint-disable-next-line no-unused-vars -- Express reconnaît ce middleware à ses 4 arguments
+// Express reconnaît un gestionnaire d'erreurs à ses 4 arguments : _next doit rester déclaré.
 export function gererErreurs(erreur, req, res, _next) {
   if (erreur instanceof ZodError) {
     return res.status(400).json({
