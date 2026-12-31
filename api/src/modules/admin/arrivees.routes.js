@@ -25,7 +25,7 @@ const schemaArrivee = z.object({
   poste: texte(120),
   serviceCode: texte(10),
   typePoste: z.enum(['terrain', 'administratif']),
-  dateArrivee: z.string().date('Date attendue au format AAAA-MM-JJ.'),
+  dateArrivee: z.iso.date('Date attendue au format AAAA-MM-JJ.'),
   telephone: schemaTelephone,
 });
 const schemaFiltre = z.object({ service: z.string().trim().max(10).optional() });

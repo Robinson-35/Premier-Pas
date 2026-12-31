@@ -5,8 +5,8 @@ import { z } from 'zod';
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().default(3000),
-  DATABASE_URL: z.string().url(),
-  DATABASE_URL_ADMIN: z.string().url(),
+  DATABASE_URL: z.url(),
+  DATABASE_URL_ADMIN: z.url(),
   APP_DB_PASSWORD: z.string().min(12),
   SECRET_CODES: z.string().min(32),
   COOKIE_SECURE: z
@@ -15,7 +15,7 @@ const schema = z.object({
     .transform((v) => v === 'true'),
   SESSION_HEURES_INACTIVITE: z.coerce.number().positive().default(12),
   IA_FOURNISSEUR: z.enum(['local', 'openai']).default('local'),
-  IA_URL: z.string().url().default('https://api.mistral.ai/v1'),
+  IA_URL: z.url().default('https://api.mistral.ai/v1'),
   IA_CLE: z.string().default(''),
   IA_MODELE: z.string().default('mistral-small-latest'),
   IA_MODELE_VECTEURS: z.string().default('mistral-embed'),
@@ -24,7 +24,7 @@ const schema = z.object({
     .default('false')
     .transform((v) => v === 'true'),
   IA_SEUIL_DISTANCE: z.coerce.number().min(0).max(2).optional(),
-  APP_URL: z.string().url().default('https://localhost:8443'),
+  APP_URL: z.url().default('https://localhost:8443'),
 });
 
 function lireConfig(env = process.env) {
